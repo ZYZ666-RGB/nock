@@ -23,6 +23,11 @@ function enableNetConnect(
 }
 
 function isEnabledForNetConnect(url: string) {
+  // Global and sticky regexps keep lastIndex across test() calls. A successful
+  // match would otherwise reject the next identical URL (see #3052).
+  if (allowNetConnect instanceof RegExp) {
+    allowNetConnect.lastIndex = 0
+  }
   const enabled = !!(allowNetConnect && allowNetConnect.test(url))
   debug('Net connect', enabled ? '' : 'not', 'enabled for', url)
   return enabled

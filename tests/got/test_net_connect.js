@@ -80,6 +80,21 @@ describe('`enableNetConnect()`', () => {
     )
   })
 
+  it('allows repeated requests when the matcher is a global or sticky regexp', async () => {
+    const onResponse = sinon.spy()
+    const { origin } = await servers.startHttpServer((request, response) => {
+      onResponse()
+      response.writeHead(200)
+      response.end()
+    })
+
+    nock.enableNetConnect(/^localhost/g)
+
+    await got(origin)
+    await got(origin)
+    expect(onResponse).to.have.been.calledTwice()
+  })
+
   it('enables real HTTP request only for specified domain, via function', async () => {
     const onResponse = sinon.spy()
     const { origin } = await servers.startHttpServer((request, response) => {
